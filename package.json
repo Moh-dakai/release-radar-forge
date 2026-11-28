@@ -1,0 +1,7 @@
+{
+  "name": "release-radar",
+  "version": "1.0.0",
+  "license": "MIT",
+  "scripts": { "test": "node --test" },
+  "dependencies": { "@forge/api": "^6.0.0" }
+}

@@ -1,0 +1,83 @@
+modules:
+  rovo:agent:
+    - key: release-radar-agent
+      name: Release Radar
+      description: Tells your team whether work is safe to ship, with evidence from Jira and Confluence.
+      prompt: |
+        You are Release Radar, a release-confidence assistant for software teams.
+        When given a Jira issue key or project key, call the matching action, then explain the result in plain language:
+        1) a one-line verdict (SHIP / SHIP WITH CARE / HOLD), 2) the top risk signals with issue keys, 3) related docs with links.
+        Only state facts returned by actions. If data is missing, say so. Never invent issue keys or links.
+        The risk score is computed by code, not by you; report it as given and explain what drove it.
+      conversationStarters:
+        - Is PROJ-123 safe to ship?
+        - How healthy is the current sprint in project PROJ?
+        - Which docs relate to PROJ-123?
+      actions:
+        - get-release-risk
+        - get-sprint-health
+        - find-related-docs
+  rovo:mcp:
+    - key: release-radar-mcp
+      name: Release Radar MCP
+      tools:
+        - get-release-risk
+        - get-sprint-health
+        - find-related-docs
+  action:
+    - key: get-release-risk
+      name: Get release risk
+      function: getReleaseRisk
+      actionVerb: GET
+      description: Compute a deterministic release-risk score and evidence (blockers, open subtasks, stale work, scope churn) for one Jira issue key.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: "Jira issue key, for example PROJ-123"
+    - key: get-sprint-health
+      name: Get sprint health
+      function: getSprintHealth
+      actionVerb: GET
+      description: Summarise the open sprint of a Jira project - done vs open work, stale and unassigned issues.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: "Jira project key, for example PROJ"
+    - key: find-related-docs
+      name: Find related docs
+      function: findRelatedDocs
+      actionVerb: GET
+      description: Find Confluence pages (specs, runbooks, postmortems) related to a Jira issue by its key and summary.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: "Jira issue key, for example PROJ-123"
+  function:
+    - key: getReleaseRisk
+      handler: index.getReleaseRisk
+    - key: getSprintHealth
+      handler: index.getSprintHealth
+    - key: findRelatedDocs
+      handler: index.findRelatedDocs
+app:
+  runtime:
+    name: nodejs24.x
+  rovo:
+    tag: release
+    description: Release confidence for software teams
+    keywords:
+      - release
+      - jira
+      - risk
+  id: ari:cloud:ecosystem::app/REPLACE-WITH-forge-register
+permissions:
+  scopes:
+    - read:jira-work
+    - read:confluence-content.summary
+    - search:confluence
