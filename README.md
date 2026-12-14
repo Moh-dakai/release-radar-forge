@@ -33,4 +33,4 @@ Admin: enable the MCP endpoint for your site, then connect an MCP client to the 
 `npm test` - unit tests for scoring and sprint-health logic (no network).
 
 ## Limitations (honest)
-Heuristic weights are a starting point, not a prediction of defects. Sprint field/flag semantics vary per Jira site. Teamwork Graph is not integrated in this version. Built with AI assistance (Claude Code); no LLM calls inside the app.
+Heuristic weights are a starting point, not a prediction of defects. Sprint field/flag semantics vary per Jira site. Teamwork Graph is not integrated in this version. No LLM calls inside the app.
